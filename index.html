@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Age Calculator – exact age in years, months and days</title>
+<meta name="description" content="Free age calculator: find your exact age in years, months and days on any date, total days lived and days to your next birthday.">
+<link rel="canonical" href="https://calculator.gallery/age-calculator/">
+<style>
+:root{--b:#1E5EFF;--a:#F5A623;--ink:#1a2233;--mu:#5b6475;--ln:#e2e6ee;--bg:#f5f7fb}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.c{max-width:760px;margin:0 auto;padding:22px 16px 40px}h1{font-size:1.65rem;line-height:1.25;margin:.2em 0 .25em;color:var(--b)}
+.lead{color:var(--mu);margin:0 0 16px}.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px;margin:0 0 14px}
+label{display:block;font-weight:600;font-size:.92rem;margin:0 0 6px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+input,select{width:100%;padding:10px 12px;font:inherit;border:1px solid #cdd3df;border-radius:9px;background:#fff}
+input:focus,select:focus{outline:2px solid var(--b);outline-offset:1px}
+.big{font-size:2.2rem;font-weight:800;color:var(--b);line-height:1.15}.note{font-size:.88rem;color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.stat{background:#f1f5ff;border-radius:10px;padding:10px 12px}.stat b{display:block;font-size:1.15rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--ln)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{font-weight:500;display:flex;gap:6px;align-items:center;border:1px solid #cdd3df;border-radius:9px;padding:8px 12px;cursor:pointer;margin:0}.seg input{width:auto}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:12px 0 4px}
+a{color:var(--b)}.btn{display:inline-block;background:var(--b);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:9px}
+.foot{font-size:.88rem;color:var(--mu);text-align:center;margin-top:18px}.hide{display:none}
+</style>
+</head>
+<body>
+<div class="c">
+<h1>🎂 Age Calculator</h1>
+<p class="lead">Find your exact age in years, months and days on any date, plus total days lived and the countdown to your next birthday.</p>
+<div class="card"><div class="row"><div><label for="d">Date of birth</label><input id="d" type="date" value="2000-01-15"></div><div><label for="o">Age on date</label><input id="o" type="date"></div></div></div>
+<div class="card" aria-live="polite"><div class="big" id="age">–</div>
+<div class="stats"><div class="stat"><span class="note">Total months</span><b id="tm">–</b></div><div class="stat"><span class="note">Total weeks</span><b id="tw">–</b></div><div class="stat"><span class="note">Total days</span><b id="td">–</b></div><div class="stat"><span class="note">Next birthday</span><b id="nb">–</b></div></div>
+<p class="note">Age is counted in full calendar months and days, the way it is usually written on forms. Birthdays on 29 February are counted on 28 February in non-leap years.</p></div>
+<div class="card"><b>Full version with guide and FAQs</b><p class="note">More options, worked examples and related tools on Calculator.Gallery.</p><a class="btn" href="https://calculator.gallery/age-calculator/">Open Age Calculator on Calculator.Gallery</a></div>
+<p class="foot">Open-source tool by <a href="https://calculator.gallery/">Calculator.Gallery</a> – free online calculators for India. <a href="https://github.com/krisikart-design/age-calculator">Code on GitHub</a></p>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};$("o").value=new Date().toISOString().slice(0,10);
+function dim(y,m){return new Date(Date.UTC(y,m+1,0)).getUTCDate();}
+function U(s){var p=s.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2]);}
+function calc(){if(!$("d").value||!$("o").value)return;var a=new Date(U($("d").value)),b=new Date(U($("o").value));if(b<a){$("age").textContent="Birth date is after the chosen date";return;}
+function addM(k){var Y=a.getUTCFullYear()+Math.floor((a.getUTCMonth()+k)/12),M=(a.getUTCMonth()+k)%12;return Date.UTC(Y,M,Math.min(a.getUTCDate(),dim(Y,M)));}
+var k=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();if(addM(k)>b.getTime())k--;var y=Math.floor(k/12),m=k%12,d=Math.round((b-addM(k))/864e5);
+var days=Math.round((b-a)/864e5);var pl=function(n,w){return n+" "+w+(n===1?"":"s")};$("age").textContent=pl(y,"year")+", "+pl(m,"month")+", "+pl(d,"day");$("tm").textContent=(y*12+m).toLocaleString("en-IN");$("tw").textContent=Math.floor(days/7).toLocaleString("en-IN")+" weeks "+days%7+" d";$("td").textContent=days.toLocaleString("en-IN");
+var ny=b.getUTCFullYear(),bm=a.getUTCMonth(),bd=a.getUTCDate();function bday(Y){return Date.UTC(Y,bm,Math.min(bd,dim(Y,bm)));}var n=bday(ny);if(n<=b.getTime())n=bday(ny+1);var left=Math.round((n-b)/864e5);$("nb").textContent="in "+left+" day"+(left===1?"":"s");}
+document.addEventListener("input",calc);document.addEventListener("change",calc);calc();
+})();
+</script>
+</body>
+</html>
